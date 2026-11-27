@@ -88,10 +88,23 @@ class _LoginPageState extends State<LoginPage> {
                 onPressed: _busy ? null : _submit,
                 child: Text(_busy ? 'Connexion…' : 'Entrer'),
               ),
+              const SizedBox(height: 24),
+              Text(
+                _copyright(),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+String _copyright() {
+  const founded = 2025;
+  final year = DateTime.now().year;
+  final range = year > founded ? '$founded-$year' : '$founded';
+  return '© $range GAL - Groupement des Artisans de Lubumbashi. Tous droits réservés.';
 }

@@ -61,10 +61,14 @@ jobs:
       - run: flutter config --enable-windows-desktop
       - run: flutter pub get
       - run: flutter build windows --release
+      - name: Créer l'installateur Windows
+        run: |
+          choco install innosetup --no-progress -y
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\gal_admin.iss
       - uses: actions/upload-artifact@v4
         with:
           name: gal-admin-windows
-          path: gal_admin/build/windows/x64/runner/Release/
+          path: gal_admin/build/installer/GAL-Admin-Setup.exe
           if-no-files-found: error
 
   ios:
