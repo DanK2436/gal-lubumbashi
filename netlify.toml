@@ -1,0 +1,60 @@
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+
+# L'admin n'est pas servi sur le site public. Il s'ouvre en local.
+[[redirects]]
+  from = "/gal_admin"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/gal_admin/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/admin"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/gal-secure-admin-2026"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/gal-secure-admin-2026/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/*.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/*.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/*.ps1"
+  to = "/404.html"
+  status = 404
+  force = true

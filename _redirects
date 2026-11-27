@@ -1,0 +1,9 @@
+/gal_admin             /404.html    404!
+/gal_admin/*           /404.html    404!
+/admin                /404.html    404!
+/admin/*              /404.html    404!
+/gal-secure-admin-2026 /404.html   404!
+/gal-secure-admin-2026/* /404.html 404!
+/*.sql                /404.html    404!
+/*.md                 /404.html    404!
+/*.ps1                /404.html    404!
