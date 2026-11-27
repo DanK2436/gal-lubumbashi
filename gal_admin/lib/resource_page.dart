@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'admin_chrome.dart';
 import 'models.dart';
+import 'theme.dart';
 
 class ResourcePage extends StatefulWidget {
-  const ResourcePage({super.key, required this.section, this.customSave, this.leading});
+  const ResourcePage({super.key, required this.section, this.customSave});
 
   final SectionDef section;
   final Future<void> Function(Map<String, dynamic> values, String? id)? customSave;
-  final Widget? leading;
 
   @override
   State<ResourcePage> createState() => _ResourcePageState();
@@ -48,6 +49,13 @@ class _ResourcePageState extends State<ResourcePage> {
     if (saved == true) _reload();
   }
 
+  Future<void> _confirm(Map<String, dynamic> row) async {
+    final current = (row['status'] ?? '').toString();
+    final next = current == 'En attente' || current == 'Confirmé' ? 'Confirmé' : 'confirmed';
+    await Supabase.instance.client.from(widget.section.table).update({'status': next}).eq('id', row['id']);
+    _reload();
+  }
+
   Future<void> _delete(Map<String, dynamic> row) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -67,73 +75,44 @@ class _ResourcePageState extends State<ResourcePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.section.label),
-        leading: widget.leading,
-        actions: [IconButton(onPressed: _reload, icon: const Icon(Icons.refresh))],
-      ),
-      floatingActionButton: widget.section.canCreate
-          ? FloatingActionButton.extended(
-              onPressed: () => _edit(),
-              icon: const Icon(Icons.add),
-              label: const Text('Ajouter'),
-            )
-          : null,
-      body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return _ErrorPane(message: snapshot.error.toString(), onRetry: _reload);
-          }
-          final rows = snapshot.data ?? [];
-          if (rows.isEmpty) {
-            return const Center(child: Text('Aucun élément pour le moment.'));
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-            itemCount: rows.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final row = rows[index];
-              final subtitle = _subtitle(row);
-              return Card(
-                child: ListTile(
-                  title: Text(widget.section.titleOf(row)),
-                  subtitle: subtitle == null ? null : Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
-                  trailing: PopupMenuButton<String>(
-                    onSelected: (action) {
-                      if (action == 'edit') _edit(row);
-                      if (action == 'delete') _delete(row);
-                    },
-                    itemBuilder: (context) => [
-                      if (widget.section.canEdit)
-                        const PopupMenuItem(value: 'edit', child: Text('Modifier')),
-                      const PopupMenuItem(value: 'delete', child: Text('Supprimer')),
-                    ],
-                  ),
-                  onTap: widget.section.canEdit ? () => _edit(row) : null,
-                ),
-              );
-            },
-          );
-        },
-      ),
+    final section = widget.section;
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: _future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator(color: GalColors.primary));
+        }
+        if (snapshot.hasError) {
+          return _ErrorPane(message: snapshot.error.toString(), onRetry: _reload);
+        }
+        final rows = snapshot.data ?? [];
+        return ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            PageIntro(title: section.label, subtitle: section.subtitle),
+            AdminCard(
+              title: '${section.label} (${rows.length})',
+              trailing: Wrap(
+                spacing: 8,
+                children: [
+                  IconButton(tooltip: 'Actualiser', onPressed: _reload, icon: const Icon(Icons.refresh, color: GalColors.muted)),
+                  if (section.canCreate)
+                    FilledButton.icon(onPressed: () => _edit(), icon: const Icon(Icons.add, size: 18), label: const Text('Ajouter')),
+                ],
+              ),
+              child: DataTableCard(
+                columns: section.columns,
+                rows: rows,
+                canEdit: section.canEdit,
+                onEdit: _edit,
+                onDelete: _delete,
+                onConfirm: section.canConfirm ? _confirm : null,
+              ),
+            ),
+          ],
+        );
+      },
     );
-  }
-
-  String? _subtitle(Map<String, dynamic> row) {
-    for (final field in widget.section.fields.skip(1)) {
-      if (field.kind == FieldKind.secret) continue;
-      final value = row[field.key];
-      if (value != null && value.toString().isNotEmpty) {
-        return value.toString();
-      }
-    }
-    return row['status']?.toString();
   }
 }
 

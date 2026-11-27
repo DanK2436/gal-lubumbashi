@@ -5,6 +5,7 @@ import 'analytics_page.dart';
 import 'dashboard_page.dart';
 import 'models.dart';
 import 'resource_page.dart';
+import 'theme.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -18,110 +19,60 @@ class _HomeShellState extends State<HomeShell> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   late final List<_Destination> _destinations = [
-    _Destination('Tableau de bord', Icons.dashboard_outlined, DashboardPage(leading: _menu)),
-    _Destination('Visites', Icons.insights_outlined, AnalyticsPage(leading: _menu)),
-    _Destination('Vidéos', Icons.smart_display_outlined, ResourcePage(leading: _menu, section: const SectionDef(label: 'Vidéos', icon: Icons.smart_display_outlined, table: 'videos', fields: videoFields))),
-    _Destination('Formations', Icons.school_outlined, ResourcePage(leading: _menu, section: const SectionDef(label: 'Formations', icon: Icons.school_outlined, table: 'formations', fields: formationFields))),
-    _Destination('Machines', Icons.precision_manufacturing_outlined, ResourcePage(leading: _menu, section: const SectionDef(label: 'Machines', icon: Icons.precision_manufacturing_outlined, table: 'machines', fields: machineFields, titleKey: 'name'))),
-    _Destination('Chantiers', Icons.apartment_outlined, ResourcePage(leading: _menu, section: const SectionDef(label: 'Chantiers', icon: Icons.apartment_outlined, table: 'projects', fields: projectFields, fixedColumn: 'type', fixedValue: 'chantier'))),
-    _Destination('Conceptions', Icons.architecture_outlined, ResourcePage(leading: _menu, section: const SectionDef(label: 'Conceptions', icon: Icons.architecture_outlined, table: 'projects', fields: projectFields, fixedColumn: 'type', fixedValue: 'conception'))),
-    _Destination('Blog', Icons.article_outlined, ResourcePage(leading: _menu, section: const SectionDef(label: 'Blog', icon: Icons.article_outlined, table: 'blog_posts', fields: blogFields, orderBy: 'date'))),
-    _Destination('Inscriptions', Icons.how_to_reg_outlined, ResourcePage(leading: _menu, section: const SectionDef(label: 'Inscriptions formations', icon: Icons.how_to_reg_outlined, table: 'formation_reservations', fields: statusFields, canCreate: false, titleKey: 'name'))),
-    _Destination('Réservations', Icons.event_outlined, ResourcePage(leading: _menu, section: const SectionDef(label: 'Réservations machines', icon: Icons.event_outlined, table: 'machine_reservations', fields: statusFields, canCreate: false, titleKey: 'user_name'))),
-    _Destination('Membres', Icons.groups_outlined, ResourcePage(leading: _menu, section: const SectionDef(label: 'Membres', icon: Icons.groups_outlined, table: 'members', fields: memberFields, orderBy: 'name', titleKey: 'name'), customSave: (values, id) => saveMember(Supabase.instance.client, values, id))),
-    _Destination('Messages', Icons.mail_outline, ResourcePage(leading: _menu, section: const SectionDef(label: 'Messages', icon: Icons.mail_outline, table: 'messages', fields: messageFields, orderBy: 'sent_at', titleKey: 'subject'))),
-    _Destination('Annonces', Icons.campaign_outlined, ResourcePage(leading: _menu, section: const SectionDef(label: 'Annonces', icon: Icons.campaign_outlined, table: 'announcements', fields: announcementFields, orderBy: 'sent_at'))),
-    _Destination('Newsletter', Icons.mark_email_read_outlined, ResourcePage(leading: _menu, section: const SectionDef(label: 'Newsletter', icon: Icons.mark_email_read_outlined, table: 'newsletter_subscribers', fields: [FieldSpec('email', 'Email', required: true)], orderBy: 'subscribed_at', canEdit: false, titleKey: 'email'))),
-    _Destination('Contacts', Icons.contact_mail_outlined, ResourcePage(leading: _menu, section: const SectionDef(label: 'Contacts', icon: Icons.contact_mail_outlined, table: 'contact_messages', fields: contactFields, canCreate: false, titleKey: 'name'))),
+    _Destination('Pilotage', 'Tableau de bord', Icons.dashboard_outlined, (open) => DashboardPage(onOpen: open)),
+    _Destination('Pilotage', 'Visites', Icons.insights_outlined, (_) => const AnalyticsPage()),
+    _Destination('Contenu', 'Vidéos', Icons.smart_display_outlined, (_) => const ResourcePage(section: _videos)),
+    _Destination('Contenu', 'Formations', Icons.school_outlined, (_) => const ResourcePage(section: _formations)),
+    _Destination('Contenu', 'Machines', Icons.precision_manufacturing_outlined, (_) => const ResourcePage(section: _machines)),
+    _Destination('Contenu', 'Chantiers', Icons.apartment_outlined, (_) => const ResourcePage(section: _chantiers)),
+    _Destination('Contenu', 'Conceptions', Icons.architecture_outlined, (_) => const ResourcePage(section: _conceptions)),
+    _Destination('Contenu', 'Blog', Icons.article_outlined, (_) => const ResourcePage(section: _blog)),
+    _Destination('Demandes', 'Inscriptions', Icons.how_to_reg_outlined, (_) => const ResourcePage(section: _inscriptions)),
+    _Destination('Demandes', 'Réservations', Icons.event_outlined, (_) => const ResourcePage(section: _reservations)),
+    _Destination('Communauté', 'Membres', Icons.groups_outlined, (_) => ResourcePage(section: _members, customSave: (values, id) => saveMember(Supabase.instance.client, values, id))),
+    _Destination('Communauté', 'Messages', Icons.mail_outline, (_) => const ResourcePage(section: _messages)),
+    _Destination('Communauté', 'Annonces', Icons.campaign_outlined, (_) => const ResourcePage(section: _announcements)),
+    _Destination('Communauté', 'Newsletter', Icons.mark_email_read_outlined, (_) => const ResourcePage(section: _newsletter)),
+    _Destination('Communauté', 'Contacts', Icons.contact_mail_outlined, (_) => const ResourcePage(section: _contacts)),
   ];
 
-  Widget get _menu => _MenuButton(_scaffoldKey);
+  void _open(String label) {
+    final index = _destinations.indexWhere((item) => item.label == label);
+    if (index >= 0) setState(() => _index = index);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 900;
-    final page = _destinations[_index].page;
-
-    if (wide) {
-      final extended = MediaQuery.sizeOf(context).width >= 1200;
-      return Scaffold(
-        body: Row(
-          children: [
-            SizedBox(
-              width: extended ? 250 : 76,
-              child: Material(
-                color: Theme.of(context).colorScheme.surfaceContainer,
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.asset('assets/logo.jpg', width: 40, height: 40, fit: BoxFit.cover),
-                      ),
-                    ),
-                    Expanded(
-                      child: ListView(
-                        children: [
-                          for (var i = 0; i < _destinations.length; i++)
-                            ListTile(
-                              selected: i == _index,
-                              leading: Icon(_destinations[i].icon),
-                              title: extended ? Text(_destinations[i].label) : null,
-                              onTap: () => setState(() => _index = i),
-                            ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Quitter',
-                      onPressed: () => Supabase.instance.client.auth.signOut(),
-                      icon: const Icon(Icons.logout),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                ),
-              ),
-            ),
-            const VerticalDivider(width: 1),
-            Expanded(child: page),
-          ],
-        ),
-      );
-    }
+    final wide = MediaQuery.sizeOf(context).width >= 980;
+    final current = _destinations[_index];
+    final email = Supabase.instance.client.auth.currentUser?.email ?? 'Admin';
 
     return Scaffold(
       key: _scaffoldKey,
-      body: page,
-      drawer: NavigationDrawer(
-        selectedIndex: _index,
-        onDestinationSelected: (index) {
-          setState(() => _index = index);
-          Navigator.pop(context);
-        },
+      backgroundColor: GalColors.bg,
+      drawer: wide ? null : Drawer(child: _Sidebar(destinations: _destinations, index: _index, email: email, onSelect: (index) {
+        setState(() => _index = index);
+        Navigator.pop(context);
+      })),
+      body: Row(
         children: [
-          DrawerHeader(
-            child: Row(
+          if (wide)
+            SizedBox(
+              width: 280,
+              child: _Sidebar(destinations: _destinations, index: _index, email: email, onSelect: (index) => setState(() => _index = index)),
+            ),
+          Expanded(
+            child: Column(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.asset('assets/logo.jpg', width: 48, height: 48, fit: BoxFit.cover),
+                _TopBar(
+                  title: current.label,
+                  email: email,
+                  showMenu: !wide,
+                  onMenu: () => _scaffoldKey.currentState?.openDrawer(),
                 ),
-                const SizedBox(width: 12),
-                const Text('GAL Admin'),
+                Expanded(child: current.page(_open)),
               ],
             ),
-          ),
-          for (var i = 0; i < _destinations.length; i++)
-            NavigationDrawerDestination(
-              icon: Icon(_destinations[i].icon),
-              label: Text(_destinations[i].label),
-            ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.logout),
-            title: const Text('Quitter'),
-            onTap: () => Supabase.instance.client.auth.signOut(),
           ),
         ],
       ),
@@ -130,23 +81,340 @@ class _HomeShellState extends State<HomeShell> {
 }
 
 class _Destination {
-  const _Destination(this.label, this.icon, this.page);
+  const _Destination(this.group, this.label, this.icon, this.page);
+  final String group;
   final String label;
   final IconData icon;
-  final Widget page;
+  final Widget Function(void Function(String label) open) page;
 }
 
-class _MenuButton extends StatelessWidget {
-  const _MenuButton(this.scaffoldKey);
+class _Sidebar extends StatelessWidget {
+  const _Sidebar({required this.destinations, required this.index, required this.email, required this.onSelect});
 
-  final GlobalKey<ScaffoldState> scaffoldKey;
+  final List<_Destination> destinations;
+  final int index;
+  final String email;
+  final ValueChanged<int> onSelect;
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.sizeOf(context).width >= 900) return const SizedBox.shrink();
-    return IconButton(
-      icon: const Icon(Icons.menu),
-      onPressed: () => scaffoldKey.currentState?.openDrawer(),
+    final groups = <String, List<int>>{};
+    for (var i = 0; i < destinations.length; i++) {
+      groups.putIfAbsent(destinations[i].group, () => []).add(i);
+    }
+    return Material(
+      color: Colors.white,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(border: Border(right: BorderSide(color: GalColors.border))),
+        child: Column(
+          children: [
+            Container(
+              height: 70,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: GalColors.border))),
+              child: Row(
+                children: [
+                  ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.asset('assets/logo.jpg', width: 36, height: 36, fit: BoxFit.cover)),
+                  const SizedBox(width: 12),
+                  const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('GAL Admin', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: GalColors.text, height: 1.1)),
+                      Text('ADMINISTRATION', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: GalColors.muted, letterSpacing: 0.8)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
+                children: [
+                  for (final group in groups.entries) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 12, 10, 6),
+                      child: Text(group.key.toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF94A3B8), letterSpacing: 0.8)),
+                    ),
+                    for (final i in group.value)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 2),
+                        child: Material(
+                          color: i == index ? GalColors.primaryLight : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
+                          child: ListTile(
+                            dense: true,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            leading: Icon(destinations[i].icon, size: 20, color: i == index ? GalColors.primary : const Color(0xFF94A3B8)),
+                            title: Text(
+                              destinations[i].label,
+                              style: TextStyle(fontSize: 14, fontWeight: i == index ? FontWeight.w600 : FontWeight.w500, color: i == index ? GalColors.primaryDark : GalColors.muted),
+                            ),
+                            onTap: () => onSelect(i),
+                          ),
+                        ),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(color: GalColors.bg, border: Border(top: BorderSide(color: GalColors.border))),
+              child: Row(
+                children: [
+                  Expanded(child: Text(email, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: GalColors.muted))),
+                  IconButton(tooltip: 'Quitter', onPressed: () => Supabase.instance.client.auth.signOut(), icon: const Icon(Icons.logout, color: GalColors.muted)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.title, required this.email, required this.showMenu, required this.onMenu});
+
+  final String title;
+  final String email;
+  final bool showMenu;
+  final VoidCallback onMenu;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 70,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: GalColors.border))),
+      child: Row(
+        children: [
+          if (showMenu) IconButton(onPressed: onMenu, icon: const Icon(Icons.menu, color: GalColors.muted)),
+          const Text('Admin', style: TextStyle(color: GalColors.muted, fontWeight: FontWeight.w500)),
+          const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('/', style: TextStyle(color: Color(0xFFCBD5E1)))),
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w600, color: GalColors.text)),
+          const Spacer(),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(email, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+              const Text('Administrateur', style: TextStyle(fontSize: 12, color: GalColors.muted)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+const _videos = SectionDef(
+  label: 'Gestion des vidéos',
+  subtitle: 'Gérez les tutoriels et vidéos de formation de la plateforme.',
+  icon: Icons.smart_display_outlined,
+  table: 'videos',
+  fields: videoFields,
+  columns: [
+    ColumnSpec('Miniature', ['thumbnail'], image: true),
+    ColumnSpec('Titre', ['title']),
+    ColumnSpec('Catégorie', ['category']),
+    ColumnSpec('Durée', ['durationSeconds'], duration: true),
+  ],
+);
+
+const _formations = SectionDef(
+  label: 'Gestion des formations',
+  subtitle: 'Programmes, niveaux, durées et tarifs proposés par le GAL.',
+  icon: Icons.school_outlined,
+  table: 'formations',
+  fields: formationFields,
+  columns: [
+    ColumnSpec('Titre', ['title']),
+    ColumnSpec('Niveau', ['level']),
+    ColumnSpec('Durée', ['duration']),
+    ColumnSpec('Prix', ['price']),
+  ],
+);
+
+const _machines = SectionDef(
+  label: 'Catalogue machines',
+  subtitle: 'Location et vente des équipements.',
+  icon: Icons.precision_manufacturing_outlined,
+  table: 'machines',
+  fields: machineFields,
+  titleKey: 'name',
+  columns: [
+    ColumnSpec('Image', ['image'], image: true),
+    ColumnSpec('Nom', ['name']),
+    ColumnSpec('Catégorie', ['category']),
+    ColumnSpec('Prix', ['priceRange']),
+    ColumnSpec('Statut', ['status']),
+  ],
+);
+
+const _chantiers = SectionDef(
+  label: 'Chantiers',
+  subtitle: 'Projets de type chantier enregistrés dans projects.',
+  icon: Icons.apartment_outlined,
+  table: 'projects',
+  fields: projectFields,
+  fixedColumn: 'type',
+  fixedValue: 'chantier',
+  columns: [
+    ColumnSpec('Aperçu', ['image'], image: true),
+    ColumnSpec('Titre', ['title']),
+    ColumnSpec('Description', ['description']),
+    ColumnSpec('Date', ['date_debut', 'created_at'], date: true),
+  ],
+);
+
+const _conceptions = SectionDef(
+  label: 'Conceptions',
+  subtitle: 'Projets de type conception enregistrés dans projects.',
+  icon: Icons.architecture_outlined,
+  table: 'projects',
+  fields: projectFields,
+  fixedColumn: 'type',
+  fixedValue: 'conception',
+  columns: [
+    ColumnSpec('Aperçu', ['image'], image: true),
+    ColumnSpec('Titre', ['title']),
+    ColumnSpec('Description', ['description']),
+    ColumnSpec('Date', ['date_debut', 'created_at'], date: true),
+  ],
+);
+
+const _blog = SectionDef(
+  label: 'Blog',
+  subtitle: 'Articles et actualités publiés sur le site.',
+  icon: Icons.article_outlined,
+  table: 'blog_posts',
+  fields: blogFields,
+  orderBy: 'date',
+  columns: [
+    ColumnSpec('Image', ['image'], image: true),
+    ColumnSpec('Titre', ['title']),
+    ColumnSpec('Catégorie', ['category']),
+    ColumnSpec('Auteur', ['author']),
+    ColumnSpec('Date', ['date', 'created_at'], date: true),
+  ],
+);
+
+const _inscriptions = SectionDef(
+  label: 'Inscriptions formations',
+  subtitle: 'Demandes de participation lues dans formation_reservations.',
+  icon: Icons.how_to_reg_outlined,
+  table: 'formation_reservations',
+  fields: statusFields,
+  canCreate: false,
+  canConfirm: true,
+  titleKey: 'name',
+  columns: [
+    ColumnSpec('Date', ['created_at'], date: true),
+    ColumnSpec('Participant', ['name']),
+    ColumnSpec('Formation', ['formation_title']),
+    ColumnSpec('Contact', ['email', 'phone']),
+    ColumnSpec('Niveau', ['level']),
+    ColumnSpec('Statut', ['status']),
+  ],
+);
+
+const _reservations = SectionDef(
+  label: 'Réservations machines',
+  subtitle: 'Demandes de réservation lues dans machine_reservations.',
+  icon: Icons.event_outlined,
+  table: 'machine_reservations',
+  fields: statusFields,
+  canCreate: false,
+  canConfirm: true,
+  titleKey: 'user_name',
+  columns: [
+    ColumnSpec('Date', ['reservation_date', 'created_at'], date: true),
+    ColumnSpec('Client', ['user_name']),
+    ColumnSpec('Machine', ['machine_name']),
+    ColumnSpec('Contact', ['user_email', 'user_phone']),
+    ColumnSpec('Statut', ['status']),
+  ],
+);
+
+const _members = SectionDef(
+  label: 'Membres',
+  subtitle: 'Artisans enregistrés dans members. Le mot de passe passe par Supabase Auth.',
+  icon: Icons.groups_outlined,
+  table: 'members',
+  fields: memberFields,
+  orderBy: 'name',
+  titleKey: 'name',
+  columns: [
+    ColumnSpec('Nom', ['name']),
+    ColumnSpec('Email', ['email']),
+    ColumnSpec('Téléphone', ['phone']),
+    ColumnSpec('Date', ['created_at'], date: true),
+    ColumnSpec('Statut', ['status']),
+  ],
+);
+
+const _messages = SectionDef(
+  label: 'Messages',
+  subtitle: 'Messages privés envoyés aux membres.',
+  icon: Icons.mail_outline,
+  table: 'messages',
+  fields: messageFields,
+  orderBy: 'sent_at',
+  titleKey: 'subject',
+  columns: [
+    ColumnSpec('Date', ['sent_at'], date: true),
+    ColumnSpec('Destinataire', ['recipient_id']),
+    ColumnSpec('Sujet', ['subject']),
+    ColumnSpec('Message', ['content']),
+  ],
+);
+
+const _announcements = SectionDef(
+  label: 'Annonces',
+  subtitle: 'Annonces visibles par les membres.',
+  icon: Icons.campaign_outlined,
+  table: 'announcements',
+  fields: announcementFields,
+  orderBy: 'sent_at',
+  columns: [
+    ColumnSpec('Date', ['sent_at'], date: true),
+    ColumnSpec('Sujet', ['title']),
+    ColumnSpec('Message', ['content']),
+    ColumnSpec('Priorité', ['priority']),
+  ],
+);
+
+const _newsletter = SectionDef(
+  label: 'Newsletter',
+  subtitle: 'Adresses enregistrées dans newsletter_subscribers.',
+  icon: Icons.mark_email_read_outlined,
+  table: 'newsletter_subscribers',
+  fields: [FieldSpec('email', 'Email', required: true)],
+  orderBy: 'subscribed_at',
+  canEdit: false,
+  titleKey: 'email',
+  columns: [
+    ColumnSpec('Email', ['email']),
+    ColumnSpec('Date', ['subscribed_at'], date: true),
+    ColumnSpec('Statut', ['active']),
+  ],
+);
+
+const _contacts = SectionDef(
+  label: 'Contacts',
+  subtitle: 'Messages reçus depuis le formulaire du site.',
+  icon: Icons.contact_mail_outlined,
+  table: 'contact_messages',
+  fields: contactFields,
+  canCreate: false,
+  titleKey: 'name',
+  columns: [
+    ColumnSpec('Expéditeur', ['name']),
+    ColumnSpec('Sujet', ['subject']),
+    ColumnSpec('Date', ['created_at'], date: true),
+    ColumnSpec('Statut', ['status']),
+  ],
+);

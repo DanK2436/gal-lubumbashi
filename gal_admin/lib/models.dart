@@ -19,17 +19,30 @@ class FieldSpec {
   final bool required;
 }
 
+class ColumnSpec {
+  const ColumnSpec(this.label, this.keys, {this.image = false, this.duration = false, this.date = false});
+
+  final String label;
+  final List<String> keys;
+  final bool image;
+  final bool duration;
+  final bool date;
+}
+
 class SectionDef {
   const SectionDef({
     required this.label,
     required this.icon,
     required this.table,
     required this.fields,
+    this.subtitle = '',
+    this.columns = const [],
     this.orderBy = 'created_at',
     this.fixedColumn,
     this.fixedValue,
     this.canCreate = true,
     this.canEdit = true,
+    this.canConfirm = false,
     this.titleKey,
   });
 
@@ -37,11 +50,14 @@ class SectionDef {
   final IconData icon;
   final String table;
   final List<FieldSpec> fields;
+  final String subtitle;
+  final List<ColumnSpec> columns;
   final String orderBy;
   final String? fixedColumn;
   final String? fixedValue;
   final bool canCreate;
   final bool canEdit;
+  final bool canConfirm;
   final String? titleKey;
 
   String titleOf(Map<String, dynamic> row) {
@@ -195,7 +211,7 @@ const announcementFields = [
 ];
 
 const statusFields = [
-  FieldSpec('status', 'Statut', kind: FieldKind.choice, options: ['pending', 'confirmed', 'cancelled', 'completed']),
+  FieldSpec('status', 'Statut', kind: FieldKind.choice, options: ['pending', 'confirmed', 'cancelled', 'completed', 'En attente', 'Confirmé']),
 ];
 
 const contactFields = [

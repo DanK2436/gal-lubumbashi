@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
+import 'theme.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -51,60 +52,59 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: GalColors.bg,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.all(24),
-            children: [
-              Center(child: Image.asset('assets/logo.jpg', width: 96, height: 96, fit: BoxFit.cover)),
-              const SizedBox(height: 16),
-              Text('GAL Admin', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
-              const SizedBox(height: 8),
-              const Text(
-                'Groupement des Artisans de Lubumbashi',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              TextField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _password,
-                obscureText: true,
-                decoration: const InputDecoration(labelText: 'Mot de passe', border: OutlineInputBorder()),
-                onSubmitted: (_) => _busy ? null : _submit(),
-              ),
-              if (_error != null) ...[
+          child: Container(
+            margin: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: GalColors.border),
+            ),
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                Center(child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.asset('assets/logo.jpg', width: 72, height: 72, fit: BoxFit.cover))),
+                const SizedBox(height: 16),
+                const Text('GAL Admin', textAlign: TextAlign.center, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: GalColors.text)),
+                const SizedBox(height: 6),
+                const Text('Groupement des Artisans de Lubumbashi', textAlign: TextAlign.center, style: TextStyle(color: GalColors.muted)),
+                const SizedBox(height: 24),
+                TextField(
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(labelText: 'EMAIL'),
+                ),
                 const SizedBox(height: 12),
-                Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                TextField(
+                  controller: _password,
+                  obscureText: true,
+                  decoration: const InputDecoration(labelText: 'MOT DE PASSE'),
+                  onSubmitted: (_) => _busy ? null : _submit(),
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(_error!, style: const TextStyle(color: GalColors.danger)),
+                ],
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 46,
+                  child: FilledButton(
+                    onPressed: _busy ? null : _submit,
+                    child: Text(_busy ? 'Connexion…' : 'Entrer'),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(galCopyright(), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: GalColors.muted)),
               ],
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: Text(_busy ? 'Connexion…' : 'Entrer'),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                _copyright(),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
-}
-
-String _copyright() {
-  const founded = 2025;
-  final year = DateTime.now().year;
-  final range = year > founded ? '$founded-$year' : '$founded';
-  return '© $range GAL - Groupement des Artisans de Lubumbashi. Tous droits réservés.';
 }

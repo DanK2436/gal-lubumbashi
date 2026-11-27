@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config.dart';
 import 'home_shell.dart';
 import 'login_page.dart';
+import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,10 +23,7 @@ class GalAdminApp extends StatelessWidget {
     return MaterialApp(
       title: 'GAL Admin',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFB91C1C)),
-        useMaterial3: true,
-      ),
+      theme: galTheme(),
       home: const _AuthGate(),
     );
   }
